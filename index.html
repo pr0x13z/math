@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Security Check</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background:#0b0b0b;
+  color:white;
+  text-align:center;
+  padding-top:60px;
+}
+
+.box {
+  width:380px;
+  margin:auto;
+  background:#161616;
+  border:1px solid #333;
+  border-radius:8px;
+  padding:20px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  margin-top:10px;
+}
+
+.img {
+  height:90px;
+  background:linear-gradient(135deg,#444,#222);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  user-select:none;
+  border:2px solid transparent;
+  font-size:22px;
+}
+
+.img.selected { border-color:#00ff99; }
+
+.spinner {
+  width:18px;
+  height:18px;
+  border:3px solid #444;
+  border-top:3px solid #00ff99;
+  border-radius:50%;
+  display:inline-block;
+  animation:spin 1s linear infinite;
+}
+
+@keyframes spin { 100%{transform:rotate(360deg);} }
+
+button {
+  margin-top:25px;
+  width:100%;
+  padding:15px;
+  font-size:18px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  background:#555;
+  color:white;
+}
+
+button.unlocked {
+  background:#ff0033;
+}
+
+.small {
+  font-size:12px;
+  color:#aaa;
+  margin-top:8px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Human Verification</h1>
+
+<div class="box">
+  <div id="prompt"><b>Select all images with traffic lights</b></div>
+
+  <div class="grid">
+    <div class="img">🚦</div><div class="img">🌳</div><div class="img">🚗</div>
+    <div class="img">🏠</div><div class="img">🚦</div><div class="img">🌆</div>
+    <div class="img">🚗</div><div class="img">🌳</div><div class="img">🚦</div>
+  </div>
+
+  <div id="status" class="small"></div>
+</div>
+
+<button id="goBtn">Locked 🔒</button>
+
+<script>
+const imgs = document.querySelectorAll(".img");
+const status = document.getElementById("status");
+const btn = document.getElementById("goBtn");
+
+let stage = 0;
+
+// IMAGE CAPTCHA
+imgs.forEach(img=>{
+  img.onclick=()=>{
+    if(stage!==0) return;
+    img.classList.toggle("selected");
+    stage=1;
+    status.innerHTML="Verifying images <span class='spinner'></span>";
+
+    setTimeout(()=>{
+      status.innerText="Verification failed. Retrying...";
+      stage=2;
+
+      setTimeout(()=>{
+        status.innerHTML="Retrying verification <span class='spinner'></span>";
+        setTimeout(startTimer,2000);
+      },1500);
+
+    },2000);
+  };
+});
+
+// 30s LOCK
+function startTimer(){
+  let t=30;
+  status.innerText=`Final security scan (${t}s)`;
+  const timer=setInterval(()=>{
+    t--;
+    status.innerText=`Final security scan (${t}s)`;
+    if(t<=0){
+      clearInterval(timer);
+      unlock();
+    }
+  },1000);
+}
+
+function unlock(){
+  status.innerText="Access granted ✅";
+  btn.classList.add("unlocked");
+  btn.innerText="Continue 🚀";
+  btn.onclick=()=>location.href="https://tromp.creographix.at/";
+}
+</script>
+
+</body>
+</html>
